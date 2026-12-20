@@ -1,6 +1,6 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "sticky-memo",
+  "productName": "Sticky Memo",
   "version": "0.1.0",
   "identifier": "com.tj.stickymemo",
   "build": {
@@ -12,9 +12,14 @@
   "app": {
     "windows": [
       {
-        "title": "sticky-memo",
-        "width": 800,
-        "height": 600
+        "title": "Sticky Memo",
+        "width": 360,
+        "height": 440,
+        "minWidth": 240,
+        "minHeight": 160,
+        "alwaysOnTop": true,
+        "titleBarStyle": "Overlay",
+        "hiddenTitle": true
       }
     ],
     "security": {
