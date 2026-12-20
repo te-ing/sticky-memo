@@ -1,15 +1,17 @@
 :root {
-  /* 은은한 노란 메모지 */
-  --background: #fdf9e4;
-  --text: #2b2a25;
-  --muted: #a39d85;
+  /* 창 자체는 macOS의 반투명 재질이고, 그 위에 옅은 색만 덧입힌다. */
+  --background: rgb(255 255 255 / 35%);
+  /* 메모 위에 겹쳐 뜨는 패널은 글자가 비치지 않게 불투명하게 둔다. */
+  --surface: #f4f4f5;
+  --text: #1f1f1f;
+  --muted: #8e8e93;
   --accent: #2f6feb;
-  --check: #e0762b;
-  --hover: #f4eed3;
-  --border: #e8e0bf;
-  --code-background: #f5efd3;
-  --selection: #f3dc8f;
-  --selection-match: #f8ecc0;
+  --check: #ff6363;
+  --hover: rgb(0 0 0 / 6%);
+  --border: rgb(0 0 0 / 10%);
+  --code-background: rgb(0 0 0 / 6%);
+  --selection: rgb(47 111 235 / 28%);
+  --selection-match: rgb(47 111 235 / 12%);
 
   color-scheme: light dark;
   font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo",
@@ -20,16 +22,17 @@
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #2a2820;
-    --text: #ece8da;
-    --muted: #8a856f;
+    --background: rgb(24 24 26 / 45%);
+    --surface: #252527;
+    --text: #e8e8ea;
+    --muted: #8e8e93;
     --accent: #7fb0ff;
-    --check: #f0934a;
-    --hover: #363328;
-    --border: #48442f;
-    --code-background: #353227;
-    --selection: #6b5a22;
-    --selection-match: #4a4020;
+    --check: #ff6363;
+    --hover: rgb(255 255 255 / 8%);
+    --border: rgb(255 255 255 / 12%);
+    --code-background: rgb(255 255 255 / 8%);
+    --selection: rgb(110 160 255 / 35%);
+    --selection-match: rgb(110 160 255 / 15%);
   }
 }
 
@@ -37,6 +40,11 @@ html,
 body,
 #root {
   height: 100%;
+}
+
+/* 반투명 창 재질이 비치도록 바탕은 비워 둔다. */
+html {
+  background: transparent;
 }
 
 body {
@@ -109,7 +117,7 @@ button:hover {
   width: min(260px, 85%);
   padding-top: 8px;
   border-left: 1px solid var(--border);
-  background: var(--background);
+  background: var(--surface);
   box-shadow: -8px 0 24px rgb(0 0 0 / 12%);
 }
 
