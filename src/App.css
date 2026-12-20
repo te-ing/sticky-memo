@@ -6,7 +6,7 @@
   --text: #1f1f1f;
   --muted: #8e8e93;
   --accent: #2f6feb;
-  --check: #ff6363;
+  --check: var(--accent);
   --hover: rgb(0 0 0 / 6%);
   --border: rgb(0 0 0 / 10%);
   --code-background: rgb(0 0 0 / 6%);
@@ -27,7 +27,6 @@
     --text: #e8e8ea;
     --muted: #8e8e93;
     --accent: #7fb0ff;
-    --check: #ff6363;
     --hover: rgb(255 255 255 / 8%);
     --border: rgb(255 255 255 / 12%);
     --code-background: rgb(255 255 255 / 8%);
