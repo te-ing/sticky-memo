@@ -1,13 +1,15 @@
 :root {
-  --background: #ffffff;
-  --text: #1f1f1f;
-  --muted: #9a9a9a;
+  /* 은은한 노란 메모지 */
+  --background: #fdf9e4;
+  --text: #2b2a25;
+  --muted: #a39d85;
   --accent: #2f6feb;
-  --hover: #efefef;
-  --border: #e3e3e3;
-  --code-background: #f2f2f2;
-  --selection: #b9d4ff;
-  --selection-match: #e3edff;
+  --check: #e0762b;
+  --hover: #f4eed3;
+  --border: #e8e0bf;
+  --code-background: #f5efd3;
+  --selection: #f3dc8f;
+  --selection-match: #f8ecc0;
 
   color-scheme: light dark;
   font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo",
@@ -18,15 +20,16 @@
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #1e1e1e;
-    --text: #e6e6e6;
-    --muted: #6f6f6f;
-    --accent: #6ea0ff;
-    --hover: #2c2c2c;
-    --border: #3a3a3a;
-    --code-background: #2c2c2c;
-    --selection: #2f4f80;
-    --selection-match: #2a3a55;
+    --background: #2a2820;
+    --text: #ece8da;
+    --muted: #8a856f;
+    --accent: #7fb0ff;
+    --check: #f0934a;
+    --hover: #363328;
+    --border: #48442f;
+    --code-background: #353227;
+    --selection: #6b5a22;
+    --selection-match: #4a4020;
   }
 }
 

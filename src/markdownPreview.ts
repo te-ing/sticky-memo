@@ -17,6 +17,7 @@ import {
 const hidden = Decoration.replace({});
 const inlineCode = Decoration.mark({ class: "cm-inline-code" });
 const codeInfo = Decoration.mark({ class: "cm-codeblock-info" });
+const doneTask = Decoration.mark({ class: "cm-task-done" });
 
 class BulletWidget extends WidgetType {
   toDOM(): HTMLElement {
@@ -181,9 +182,13 @@ function buildDecorations(view: EditorView): DecorationSet {
             break;
           }
 
-          case "TaskMarker":
+          case "TaskMarker": {
+            const isChecked = state.sliceDoc(node.from, node.to) !== "[ ]";
+            const textFrom = afterSpace(node.to);
+            if (isChecked && parent && parent.to > textFrom) {
+              decorations.push(doneTask.range(textFrom, parent.to));
+            }
             if (!touchesSelection(node.from, node.to)) {
-              const isChecked = state.sliceDoc(node.from, node.to) !== "[ ]";
               decorations.push(
                 Decoration.replace({
                   widget: new CheckboxWidget(isChecked),
@@ -191,6 +196,7 @@ function buildDecorations(view: EditorView): DecorationSet {
               );
             }
             break;
+          }
 
           case "Link": {
             const marks = node.node.getChildren("LinkMark");
