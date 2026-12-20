@@ -5,39 +5,80 @@ import {
   highlightSelectionMatches,
   selectNextOccurrence,
 } from "@codemirror/search";
-import { EditorState } from "@codemirror/state";
+import { Annotation, EditorState } from "@codemirror/state";
 import { EditorView, keymap, placeholder } from "@codemirror/view";
 import { getCurrentWindow } from "@tauri-apps/api/window";
+import { watch } from "@tauri-apps/plugin-fs";
 import { minimalSetup } from "codemirror";
-import { createAutosave } from "./autosave";
 import { editorTheme } from "./editorTheme";
-import { saveNote } from "./noteStorage";
+import { markdownPreview } from "./markdownPreview";
+import { noteAutosave } from "./noteAutosave";
+import { readNote, wasWrittenByThisApp } from "./noteStorage";
 
-const AUTOSAVE_DELAY_MS = 300;
-const autosave = createAutosave(saveNote, AUTOSAVE_DELAY_MS);
+const WATCH_DELAY_MS = 300;
+
+// 다른 기기에서 온 변경을 에디터에 반영할 때 붙인다. 이 변경을 다시 저장하면 기기끼리 서로 되받아 쓰게 된다.
+const externalChange = Annotation.define<boolean>();
 
 function flushAutosave(): void {
-  autosave.flush().catch(console.error);
+  noteAutosave.flush().catch(console.error);
 }
 
-const autosaveOnChange = EditorView.updateListener.of((update) => {
-  if (update.docChanged) {
-    autosave.schedule(update.state.doc.toString());
+/** 앞뒤 공통 부분을 뺀 가운데만 바꿔서, 다른 곳을 편집 중인 커서가 튀지 않게 한다. */
+function minimalChange(current: string, next: string) {
+  const maxLength = Math.min(current.length, next.length);
+  let prefix = 0;
+  while (prefix < maxLength && current[prefix] === next[prefix]) {
+    prefix += 1;
   }
-});
+  let suffix = 0;
+  while (
+    suffix < maxLength - prefix &&
+    current[current.length - 1 - suffix] === next[next.length - 1 - suffix]
+  ) {
+    suffix += 1;
+  }
+  return {
+    from: prefix,
+    to: current.length - suffix,
+    insert: next.slice(prefix, next.length - suffix),
+  };
+}
 
 type NoteEditorProps = {
-  initialMarkdown: string;
+  folder: string;
+  name: string;
+  initialContent: string;
+  isFocused: boolean;
 };
 
-export function NoteEditor({ initialMarkdown }: NoteEditorProps) {
+export function NoteEditor({
+  folder,
+  name,
+  initialContent,
+  isFocused,
+}: NoteEditorProps) {
   const containerRef = useRef<HTMLDivElement>(null);
+  const viewRef = useRef<EditorView | null>(null);
 
   useEffect(() => {
+    const autosaveOnChange = EditorView.updateListener.of((update) => {
+      const isExternal = update.transactions.some((transaction) =>
+        transaction.annotation(externalChange),
+      );
+      if (update.docChanged && !isExternal) {
+        noteAutosave.schedule({
+          folder,
+          name,
+          content: update.state.doc.toString(),
+        });
+      }
+    });
+
     const view = new EditorView({
       parent: containerRef.current!,
-      doc: initialMarkdown,
-      selection: { anchor: initialMarkdown.length },
+      doc: initialContent,
+      selection: { anchor: initialContent.length },
       extensions: [
         minimalSetup,
         // Cmd+D로 같은 단어를 하나씩 추가 선택해 동시에 편집한다.
@@ -48,22 +89,74 @@ export function NoteEditor({ initialMarkdown }: NoteEditorProps) {
         ]),
         highlightSelectionMatches(),
         markdown({ base: markdownLanguage }),
+        markdownPreview,
         EditorView.lineWrapping,
         placeholder("메모를 입력하세요"),
         editorTheme,
         autosaveOnChange,
       ],
     });
-    view.focus();
+    viewRef.current = view;
 
-    return () => view.destroy();
-  }, [initialMarkdown]);
+    return () => {
+      flushAutosave();
+      view.destroy();
+      viewRef.current = null;
+    };
+  }, [folder, name, initialContent]);
+
+  useEffect(() => {
+    if (isFocused) {
+      viewRef.current?.focus();
+    }
+  }, [isFocused, name]);
+
+  // iCloud 등으로 다른 기기에서 바뀐 내용을 열려 있는 노트에 반영한다.
+  useEffect(() => {
+    async function applyExternalChange(): Promise<void> {
+      // 저장되지 않은 입력이 있으면 지금 치고 있는 쪽을 우선한다.
+      if (noteAutosave.isBusy()) {
+        return;
+      }
+      const content = await readNote(folder, name);
+      const view = viewRef.current;
+      if (!view || noteAutosave.isBusy()) {
+        return;
+      }
+      const current = view.state.doc.toString();
+      if (content === current || wasWrittenByThisApp(folder, name, content)) {
+        return;
+      }
+      view.dispatch({
+        changes: minimalChange(current, content),
+        annotations: externalChange.of(true),
+      });
+    }
+
+    const unwatch = watch(
+      folder,
+      (event) => {
+        const isThisNote = event.paths.some(
+          (path) => path.split("/").pop() === name,
+        );
+        if (isThisNote) {
+          // 삭제된 직후처럼 읽을 수 없는 순간이 있어도 편집은 계속할 수 있어야 한다.
+          applyExternalChange().catch(console.error);
+        }
+      },
+      { delayMs: WATCH_DELAY_MS },
+    );
+
+    return () => {
+      unwatch.then((stop) => stop()).catch(console.error);
+    };
+  }, [folder, name]);
 
   // 대기 중인 저장이 남은 채 창이 숨겨지거나 닫히면 마지막 입력이 사라진다.
   useEffect(() => {
     window.addEventListener("blur", flushAutosave);
     const unlistenClose = getCurrentWindow().onCloseRequested(() =>
-      autosave.flush(),
+      noteAutosave.flush(),
     );
 
     return () => {

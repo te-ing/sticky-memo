@@ -1,26 +1,39 @@
-type Save = (content: string) => Promise<void>;
-
-export function createAutosave(save: Save, delayMs: number) {
+export function createAutosave<T>(
+  save: (value: T) => Promise<void>,
+  delayMs: number,
+) {
   let timer: number | undefined;
-  let pendingContent: string | null = null;
+  let pending: { value: T } | null = null;
+  let savesInFlight = 0;
 
   async function flush(): Promise<void> {
     window.clearTimeout(timer);
-    if (pendingContent === null) {
+    if (pending === null) {
       return;
     }
-    const content = pendingContent;
-    pendingContent = null;
-    await save(content);
+    const { value } = pending;
+    pending = null;
+
+    savesInFlight += 1;
+    try {
+      await save(value);
+    } finally {
+      savesInFlight -= 1;
+    }
   }
 
-  function schedule(content: string): void {
-    pendingContent = content;
+  function schedule(value: T): void {
+    pending = { value };
     window.clearTimeout(timer);
     timer = window.setTimeout(() => {
       flush().catch(console.error);
     }, delayMs);
   }
 
-  return { schedule, flush };
+  /** 아직 디스크에 반영되지 않은 변경이 있는지 */
+  function isBusy(): boolean {
+    return pending !== null || savesInFlight > 0;
+  }
+
+  return { schedule, flush, isBusy };
 }

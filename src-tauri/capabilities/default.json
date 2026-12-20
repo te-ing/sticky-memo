@@ -9,7 +9,16 @@
     "core:default",
     "core:window:allow-start-dragging",
     "core:window:allow-destroy",
-    "fs:allow-appdata-read-recursive",
-    "fs:allow-appdata-write-recursive"
+    "dialog:default",
+    "fs:read-all",
+    "fs:write-all",
+    {
+      "identifier": "fs:scope",
+      "allow": [
+        {
+          "path": "$HOME/**"
+        }
+      ]
+    }
   ]
 }

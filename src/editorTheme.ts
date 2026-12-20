@@ -2,6 +2,8 @@ import { HighlightStyle, syntaxHighlighting } from "@codemirror/language";
 import { EditorView } from "@codemirror/view";
 import { tags } from "@lezer/highlight";
 
+const MONOSPACE_FONT = 'ui-monospace, "SF Mono", Menlo, monospace';
+
 // 색은 App.css의 CSS 변수를 그대로 써서 라이트/다크 전환을 CSS에 맡긴다.
 const theme = EditorView.theme({
   "&": {
@@ -36,6 +38,50 @@ const theme = EditorView.theme({
   ".cm-placeholder": {
     color: "var(--muted)",
   },
+  ".cm-inline-code": {
+    padding: "0.15em 0.35em",
+    borderRadius: "4px",
+    backgroundColor: "var(--code-background)",
+  },
+  ".cm-codeblock": {
+    padding: "0 12px",
+    backgroundColor: "var(--code-background)",
+    fontFamily: MONOSPACE_FONT,
+    fontSize: "0.9em",
+  },
+  ".cm-codeblock-first": {
+    borderTopLeftRadius: "6px",
+    borderTopRightRadius: "6px",
+  },
+  ".cm-codeblock-last": {
+    borderBottomLeftRadius: "6px",
+    borderBottomRightRadius: "6px",
+  },
+  ".cm-codeblock-fence": {
+    fontSize: "0.5em",
+  },
+  ".cm-codeblock-info": {
+    color: "var(--muted)",
+    fontSize: "0.85em",
+  },
+  ".cm-blockquote": {
+    paddingLeft: "12px",
+    borderLeft: "3px solid var(--border)",
+    color: "var(--muted)",
+  },
+  ".cm-bullet": {
+    color: "var(--muted)",
+  },
+  ".cm-task-checkbox": {
+    margin: "0 0.1em 0 0",
+    verticalAlign: "-0.1em",
+    accentColor: "var(--accent)",
+    cursor: "pointer",
+  },
+  ".cm-horizontal-rule": {
+    background:
+      "linear-gradient(var(--border), var(--border)) center / 100% 1px no-repeat",
+  },
 });
 
 const markdownHighlightStyle = HighlightStyle.define([
@@ -49,8 +95,7 @@ const markdownHighlightStyle = HighlightStyle.define([
   { tag: [tags.link, tags.url], color: "var(--accent)" },
   {
     tag: tags.monospace,
-    fontFamily: 'ui-monospace, "SF Mono", Menlo, monospace',
-    fontSize: "0.9em",
+    fontFamily: MONOSPACE_FONT,
   },
   { tag: tags.quote, color: "var(--muted)" },
   // `#`, `**`, `-` 같은 마크다운 기호는 본문보다 흐리게 보여 준다.
