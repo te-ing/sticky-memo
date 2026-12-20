@@ -5,6 +5,7 @@
 - 마크다운 기호(`#`, `**`, `` ` ``)는 숨기고 서식만 보여 준다. 커서를 올리면 기호가 다시 나타나 원문을 고칠 수 있다 (CodeMirror 6).
 - 코드블록·인라인 코드·인용문·체크박스·구분선을 모양 그대로 그린다. 체크박스는 눌러서 토글한다.
 - `Cmd + D`로 같은 단어를 하나씩 추가 선택해 동시에 편집한다. `Cmd + 클릭`으로 커서를 추가할 수도 있다.
+- `[]`를 치고 띄어쓰기를 하면 바로 체크박스가 된다.
 - 목록에서 Enter를 누르면 다음 항목이 이어지고, Tab으로 들여쓴다.
 - 입력을 멈추면 0.3초 뒤 자동 저장한다. 저장 버튼은 없다.
 - 메모를 여러 개 만들고 창 하나에서 전환한다.
@@ -59,6 +60,7 @@ pnpm tauri build   # 앱 번들 생성
 | `src/NoteEditor.tsx` | CodeMirror 에디터, 단축키, 자동 저장, 외부 변경 반영 |
 | `src/NoteSwitcher.tsx` | 메모 목록 패널 |
 | `src/markdownPreview.ts` | 마크다운 기호 숨김과 서식 렌더링 |
+| `src/taskShortcut.ts` | `[]` + 띄어쓰기를 체크박스로 변환 |
 | `src/editorTheme.ts` | 에디터 테마와 마크다운 서식 |
 | `src/noteStorage.ts` | 폴더 안 메모 파일 읽기/쓰기 |
 | `src/noteAutosave.ts`, `src/autosave.ts` | debounce 저장과 즉시 저장(flush) |

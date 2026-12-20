@@ -72,11 +72,29 @@ const theme = EditorView.theme({
   ".cm-bullet": {
     color: "var(--muted)",
   },
+  // 기본 체크박스는 흰 바탕에 굵은 체크라 메모 위에서 튀어서 직접 그린다.
   ".cm-task-checkbox": {
-    margin: "0 0.1em 0 0",
-    verticalAlign: "-0.1em",
-    accentColor: "var(--accent)",
+    appearance: "none",
+    position: "relative",
+    width: "1em",
+    height: "1em",
+    margin: "0 0.15em 0 0",
+    verticalAlign: "-0.15em",
+    border: "1px solid var(--muted)",
+    borderRadius: "4px",
+    backgroundColor: "transparent",
     cursor: "pointer",
+  },
+  ".cm-task-checkbox:checked::after": {
+    content: '""',
+    position: "absolute",
+    left: "34%",
+    top: "12%",
+    width: "26%",
+    height: "52%",
+    borderRight: "1px solid var(--text)",
+    borderBottom: "1px solid var(--text)",
+    transform: "rotate(45deg)",
   },
   ".cm-horizontal-rule": {
     background:

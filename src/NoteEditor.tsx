@@ -14,6 +14,7 @@ import { editorTheme } from "./editorTheme";
 import { markdownPreview } from "./markdownPreview";
 import { noteAutosave } from "./noteAutosave";
 import { readNote, wasWrittenByThisApp } from "./noteStorage";
+import { taskShortcut } from "./taskShortcut";
 
 const WATCH_DELAY_MS = 300;
 
@@ -90,6 +91,7 @@ export function NoteEditor({
         highlightSelectionMatches(),
         markdown({ base: markdownLanguage }),
         markdownPreview,
+        taskShortcut,
         EditorView.lineWrapping,
         placeholder("메모를 입력하세요"),
         editorTheme,
