@@ -5,13 +5,13 @@
   --surface: #f4f4f5;
   --text: #1f1f1f;
   --muted: #8e8e93;
-  --accent: #2f6feb;
-  --check: #1a4fd6;
+  --accent: #fd4d03;
+  --check: #fd4d03;
   --hover: rgb(0 0 0 / 6%);
   --border: rgb(0 0 0 / 10%);
   --code-background: rgb(0 0 0 / 6%);
-  --selection: rgb(47 111 235 / 28%);
-  --selection-match: rgb(47 111 235 / 12%);
+  --selection: rgb(253 77 3 / 28%);
+  --selection-match: rgb(253 77 3 / 12%);
 
   color-scheme: light dark;
   font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo",
@@ -26,13 +26,13 @@
     --surface: #252527;
     --text: #e8e8ea;
     --muted: #8e8e93;
-    --accent: #7fb0ff;
-    --check: #3d7dff;
+    --accent: #fd4d03;
+    --check: #fd4d03;
     --hover: rgb(255 255 255 / 8%);
     --border: rgb(255 255 255 / 12%);
     --code-background: rgb(255 255 255 / 8%);
-    --selection: rgb(110 160 255 / 35%);
-    --selection-match: rgb(110 160 255 / 15%);
+    --selection: rgb(253 77 3 / 35%);
+    --selection-match: rgb(253 77 3 / 15%);
   }
 }
 
@@ -168,6 +168,7 @@ button:hover {
 }
 
 .note-list-item[data-current="true"] .note-list-title {
+  color: var(--accent);
   font-weight: 600;
 }
 

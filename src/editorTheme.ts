@@ -20,13 +20,13 @@ const theme = EditorView.theme({
   },
   ".cm-content": {
     padding: "4px 18px 18px",
-    caretColor: "var(--text)",
+    caretColor: "var(--accent)",
   },
   ".cm-line": {
     padding: "0",
   },
   ".cm-cursor": {
-    borderLeftColor: "var(--text)",
+    borderLeftColor: "var(--accent)",
   },
   ".cm-selectionBackground, &.cm-focused > .cm-scroller > .cm-selectionLayer .cm-selectionBackground":
     {
@@ -66,13 +66,17 @@ const theme = EditorView.theme({
   },
   ".cm-blockquote": {
     paddingLeft: "12px",
-    borderLeft: "3px solid var(--border)",
+    borderLeft: "3px solid var(--accent)",
     color: "var(--muted)",
   },
   ".cm-bullet": {
-    color: "var(--muted)",
+    marginRight: "2px",
+    color: "var(--accent)",
+    fontSize: "1.2em",
+    // 글자를 키워도 줄 높이는 그대로 두어 목록의 줄 간격이 벌어지지 않게 한다.
+    lineHeight: "1",
   },
-  // 기본 체크박스는 흰 바탕에 굵은 체크라 메모지 위에서 튀어서 직접 그린다.
+  // 기본 체크박스는 흰 바탕에 굵은 체크라 메모지 위에서 튀어서, 안쪽 사각형이 채워지는 모양으로 직접 그린다.
   ".cm-task-checkbox": {
     appearance: "none",
     position: "relative",
@@ -92,13 +96,9 @@ const theme = EditorView.theme({
   ".cm-task-checkbox:checked::after": {
     content: '""',
     position: "absolute",
-    left: "5px",
-    top: "1.5px",
-    width: "4px",
-    height: "8px",
-    borderRight: "1.5px solid var(--check)",
-    borderBottom: "1.5px solid var(--check)",
-    transform: "rotate(45deg)",
+    inset: "2px",
+    borderRadius: "2px",
+    backgroundColor: "var(--check)",
   },
   ".cm-task-done": {
     color: "var(--muted)",
