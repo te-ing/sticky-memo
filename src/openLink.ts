@@ -2,6 +2,7 @@ import { syntaxTree } from "@codemirror/language";
 import type { EditorState } from "@codemirror/state";
 import { EditorView } from "@codemirror/view";
 import { openUrl } from "@tauri-apps/plugin-opener";
+import { hasModKey } from "./platform";
 
 /** 해당 위치가 링크 위라면 그 주소를, 아니면 null을 돌려준다. */
 function linkUrlAt(state: EditorState, position: number): string | null {
@@ -24,10 +25,10 @@ function linkUrlAt(state: EditorState, position: number): string | null {
   return null;
 }
 
-/** 링크를 Cmd + 클릭하면 기본 브라우저로 연다. */
+/** 링크를 Cmd + 클릭(Windows는 Ctrl + 클릭)하면 기본 브라우저로 연다. */
 export const openLink = EditorView.domEventHandlers({
   mousedown(event, view) {
-    if (!event.metaKey || event.button !== 0) {
+    if (!hasModKey(event) || event.button !== 0) {
       return false;
     }
     const position = view.posAtCoords({ x: event.clientX, y: event.clientY });
@@ -36,7 +37,7 @@ export const openLink = EditorView.domEventHandlers({
       return false;
     }
 
-    // 여기서 막지 않으면 Cmd + 클릭의 기본 동작대로 커서가 하나 더 생긴다.
+    // 여기서 막지 않으면 클릭의 기본 동작대로 커서가 하나 더 생긴다.
     event.preventDefault();
     openUrl(url).catch(console.error);
     return true;

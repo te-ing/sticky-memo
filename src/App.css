@@ -36,6 +36,17 @@
   }
 }
 
+/* macOS 밖에서는 창이 반투명 재질이 아니라서 바탕을 불투명하게 칠한다. */
+:root[data-platform="other"] {
+  --background: #f2f2f3;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root[data-platform="other"] {
+    --background: #1e1e20;
+  }
+}
+
 html,
 body,
 #root {

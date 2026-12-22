@@ -151,7 +151,7 @@ export function NoteEditor({
       folder,
       (event) => {
         const isThisNote = event.paths.some(
-          (path) => path.split("/").pop() === name,
+          (path) => path.split(/[\\/]/).pop() === name,
         );
         if (isThisNote) {
           // 삭제된 직후처럼 읽을 수 없는 순간이 있어도 편집은 계속할 수 있어야 한다.
@@ -170,7 +170,7 @@ export function NoteEditor({
   useEffect(() => {
     window.addEventListener("blur", flushAutosave);
     const appWindow = getCurrentWindow();
-    // 닫기(⌘W, 빨간 버튼)는 창만 숨긴다. 앱이 살아 있어야 전역 단축키로 바로 다시 띄울 수 있다.
+    // 닫기(⌘W, 닫기 버튼, Alt+F4)는 창만 숨긴다. 앱이 살아 있어야 전역 단축키로 바로 다시 띄울 수 있다.
     const unlistenClose = appWindow.onCloseRequested(async (event) => {
       event.preventDefault();
       await noteAutosave.flush();

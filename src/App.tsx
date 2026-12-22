@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { getCurrentWindow } from "@tauri-apps/api/window";
 import { ask, message, open } from "@tauri-apps/plugin-dialog";
 import { NoteEditor } from "./NoteEditor";
 import { NoteSwitcher } from "./NoteSwitcher";
@@ -15,6 +16,7 @@ import {
   readNote,
   type NoteSummary,
 } from "./noteStorage";
+import { hasModKey, isMac, MOD_KEY_LABEL } from "./platform";
 import { loadSettings, saveSettings, type Settings } from "./settings";
 import "./App.css";
 
@@ -125,7 +127,7 @@ function App() {
 
   useEffect(() => {
     function handleKeyDown(event: KeyboardEvent): void {
-      if (!event.metaKey || event.shiftKey || event.altKey) {
+      if (!hasModKey(event) || event.shiftKey || event.altKey) {
         return;
       }
       if (event.key === "n") {
@@ -148,7 +150,7 @@ function App() {
           type="button"
           className="titlebar-button"
           aria-label="메모 목록"
-          title="메모 목록 (⌘P)"
+          title={`메모 목록 (${MOD_KEY_LABEL}P)`}
           onClick={() => setIsSwitcherOpen((isOpen) => !isOpen)}
         >
           ☰
@@ -157,11 +159,34 @@ function App() {
           type="button"
           className="titlebar-button"
           aria-label="새 메모"
-          title="새 메모 (⌘N)"
+          title={`새 메모 (${MOD_KEY_LABEL}N)`}
           onClick={() => handleNewNote().catch(reportError)}
         >
           +
         </button>
+        {/* macOS는 창에 기본 버튼이 있고, 그 밖에서는 타이틀바를 숨겼으므로 직접 그린다. */}
+        {!isMac && (
+          <>
+            <button
+              type="button"
+              className="titlebar-button"
+              aria-label="최소화"
+              title="최소화"
+              onClick={() => getCurrentWindow().minimize().catch(reportError)}
+            >
+              –
+            </button>
+            <button
+              type="button"
+              className="titlebar-button"
+              aria-label="닫기"
+              title="닫기"
+              onClick={() => getCurrentWindow().close().catch(reportError)}
+            >
+              ×
+            </button>
+          </>
+        )}
       </header>
 
       <main className="note-area">
