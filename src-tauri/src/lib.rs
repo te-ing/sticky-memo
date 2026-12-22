@@ -12,9 +12,13 @@ fn toggle_main_window(app: &tauri::AppHandle) {
     if is_in_use {
         let _ = window.hide();
     } else {
-        let _ = window.show();
-        let _ = window.set_focus();
+        show_and_focus(&window);
     }
+}
+
+fn show_and_focus(window: &tauri::WebviewWindow) {
+    let _ = window.show();
+    let _ = window.set_focus();
 }
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
@@ -40,6 +44,19 @@ pub fn run() {
 
             Ok(())
         })
-        .run(tauri::generate_context!())
-        .expect("error while running tauri application");
+        .build(tauri::generate_context!())
+        .expect("error while building tauri application")
+        .run(|app, event| {
+            // 창을 닫아도 앱은 남아 있으므로, Dock 아이콘을 누르면 숨겨 둔 창을 다시 보여 준다.
+            #[cfg(target_os = "macos")]
+            if let tauri::RunEvent::Reopen {
+                has_visible_windows: false,
+                ..
+            } = event
+            {
+                if let Some(window) = app.get_webview_window(MAIN_WINDOW_LABEL) {
+                    show_and_focus(&window);
+                }
+            }
+        });
 }

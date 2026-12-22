@@ -157,9 +157,13 @@ export function NoteEditor({
   // 대기 중인 저장이 남은 채 창이 숨겨지거나 닫히면 마지막 입력이 사라진다.
   useEffect(() => {
     window.addEventListener("blur", flushAutosave);
-    const unlistenClose = getCurrentWindow().onCloseRequested(() =>
-      noteAutosave.flush(),
-    );
+    const appWindow = getCurrentWindow();
+    // 닫기(⌘W, 빨간 버튼)는 창만 숨긴다. 앱이 살아 있어야 전역 단축키로 바로 다시 띄울 수 있다.
+    const unlistenClose = appWindow.onCloseRequested(async (event) => {
+      event.preventDefault();
+      await noteAutosave.flush();
+      await appWindow.hide();
+    });
 
     return () => {
       window.removeEventListener("blur", flushAutosave);
