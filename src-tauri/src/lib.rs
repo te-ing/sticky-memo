@@ -29,7 +29,7 @@ pub fn run() {
         .plugin(tauri_plugin_window_state::Builder::new().build())
         .setup(|app| {
             let toggle_shortcut =
-                Shortcut::new(Some(Modifiers::CONTROL | Modifiers::ALT), Code::KeyN);
+                Shortcut::new(Some(Modifiers::CONTROL | Modifiers::ALT), Code::KeyM);
 
             app.handle().plugin(
                 tauri_plugin_global_shortcut::Builder::new()
