@@ -69,6 +69,16 @@ const theme = EditorView.theme({
     borderLeft: "3px solid var(--accent)",
     color: "var(--muted)",
   },
+  ".cm-link, .cm-link *": {
+    color: "var(--accent)",
+  },
+  ".cm-link": {
+    textDecoration: "underline",
+  },
+  // 대괄호 기호에 입혀지는 흐린 색을 걷어 내 주변 글자와 같은 색이 되게 한다.
+  ".cm-plain-brackets *": {
+    color: "inherit",
+  },
   ".cm-bullet": {
     marginRight: "2px",
     color: "var(--accent)",
@@ -118,7 +128,8 @@ const markdownHighlightStyle = HighlightStyle.define([
   { tag: tags.strong, fontWeight: "700" },
   { tag: tags.emphasis, fontStyle: "italic" },
   { tag: tags.strikethrough, textDecoration: "line-through" },
-  { tag: [tags.link, tags.url], color: "var(--accent)" },
+  // `[글자](주소)` 링크의 색은 주소가 있을 때만 .cm-link로 입힌다.
+  { tag: tags.url, color: "var(--accent)", textDecoration: "underline" },
   {
     tag: tags.monospace,
     fontFamily: MONOSPACE_FONT,

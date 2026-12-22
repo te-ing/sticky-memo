@@ -18,6 +18,8 @@ const hidden = Decoration.replace({});
 const inlineCode = Decoration.mark({ class: "cm-inline-code" });
 const codeInfo = Decoration.mark({ class: "cm-codeblock-info" });
 const doneTask = Decoration.mark({ class: "cm-task-done" });
+const link = Decoration.mark({ class: "cm-link" });
+const plainBrackets = Decoration.mark({ class: "cm-plain-brackets" });
 
 class BulletWidget extends WidgetType {
   toDOM(): HTMLElement {
@@ -201,6 +203,10 @@ function buildDecorations(view: EditorView): DecorationSet {
           case "Link": {
             const marks = node.node.getChildren("LinkMark");
             const hasUrl = node.node.getChild("URL") !== null;
+            // 주소 없이 `[글자]`만 써도 문법상 링크로 읽히지만, 메모에서는 그냥 대괄호로 쓴 글자다.
+            decorations.push(
+              (hasUrl ? link : plainBrackets).range(node.from, node.to),
+            );
             if (
               hasUrl &&
               marks.length >= 2 &&

@@ -14,6 +14,8 @@ import { editorTheme } from "./editorTheme";
 import { markdownPreview } from "./markdownPreview";
 import { noteAutosave } from "./noteAutosave";
 import { readNote, wasWrittenByThisApp } from "./noteStorage";
+import { openLink } from "./openLink";
+import { pasteLink } from "./pasteLink";
 import { taskShortcut } from "./taskShortcut";
 
 const WATCH_DELAY_MS = 300;
@@ -92,6 +94,8 @@ export function NoteEditor({
         markdown({ base: markdownLanguage }),
         markdownPreview,
         taskShortcut,
+        pasteLink,
+        openLink,
         EditorView.lineWrapping,
         placeholder("메모를 입력하세요"),
         editorTheme,
