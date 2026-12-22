@@ -4,6 +4,11 @@ import { NoteEditor } from "./NoteEditor";
 import { NoteSwitcher } from "./NoteSwitcher";
 import { noteAutosave } from "./noteAutosave";
 import {
+  backupNote,
+  showBackupFolder,
+  startBackupCleanup,
+} from "./noteBackup";
+import {
   createNote,
   deleteNote,
   listNotes,
@@ -81,6 +86,11 @@ function App() {
       await noteAutosave.flush();
       setOpenNote(null);
     }
+    // 삭제는 휴지통을 거치지 않으므로 되살릴 사본을 먼저 남긴다.
+    await backupNote(
+      note.name,
+      await readNote(settings.notesFolder, note.name),
+    );
     await deleteNote(settings.notesFolder, note.name);
     if (isOpenNote) {
       await showInitialNote(settings);
@@ -110,6 +120,7 @@ function App() {
     }
     didInitialize = true;
     loadSettings().then(showInitialNote).catch(reportError);
+    startBackupCleanup();
   }, []);
 
   useEffect(() => {
@@ -176,6 +187,7 @@ function App() {
             onSelect={(name) => showNote(settings, name).catch(reportError)}
             onDelete={handleDeleteNote}
             onChooseFolder={() => handleChooseFolder().catch(reportError)}
+            onShowBackups={() => showBackupFolder().catch(reportError)}
             onClose={() => setIsSwitcherOpen(false)}
           />
         )}

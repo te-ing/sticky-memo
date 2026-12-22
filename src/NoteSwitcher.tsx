@@ -15,6 +15,7 @@ type NoteSwitcherProps = {
   /** 실제로 삭제했으면 true */
   onDelete: (note: NoteSummary) => Promise<boolean>;
   onChooseFolder: () => void;
+  onShowBackups: () => void;
   onClose: () => void;
 };
 
@@ -24,6 +25,7 @@ export function NoteSwitcher({
   onSelect,
   onDelete,
   onChooseFolder,
+  onShowBackups,
   onClose,
 }: NoteSwitcherProps) {
   const [notes, setNotes] = useState<NoteSummary[]>([]);
@@ -119,6 +121,13 @@ export function NoteSwitcher({
         </span>
         <button type="button" onClick={onChooseFolder}>
           폴더 변경
+        </button>
+        <button
+          type="button"
+          title="백업 폴더 열기 (3일 보관)"
+          onClick={onShowBackups}
+        >
+          백업
         </button>
       </footer>
     </div>

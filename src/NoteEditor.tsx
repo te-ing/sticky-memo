@@ -13,6 +13,7 @@ import { minimalSetup } from "codemirror";
 import { editorTheme } from "./editorTheme";
 import { markdownPreview } from "./markdownPreview";
 import { noteAutosave } from "./noteAutosave";
+import { backupNoteOccasionally } from "./noteBackup";
 import { readNote, wasWrittenByThisApp } from "./noteStorage";
 import { openLink } from "./openLink";
 import { pasteLink } from "./pasteLink";
@@ -70,6 +71,12 @@ export function NoteEditor({
         transaction.annotation(externalChange),
       );
       if (update.docChanged && !isExternal) {
+        // 자동 저장이 덮어쓰기 전에, 고치기 전 내용을 남겨 둔다.
+        backupNoteOccasionally(
+          folder,
+          name,
+          update.startState.doc.toString(),
+        ).catch(console.error);
         noteAutosave.schedule({
           folder,
           name,
@@ -133,6 +140,7 @@ export function NoteEditor({
       if (content === current || wasWrittenByThisApp(folder, name, content)) {
         return;
       }
+      backupNoteOccasionally(folder, name, current).catch(console.error);
       view.dispatch({
         changes: minimalChange(current, content),
         annotations: externalChange.of(true),

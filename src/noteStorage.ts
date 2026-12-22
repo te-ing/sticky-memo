@@ -16,7 +16,7 @@ export type NoteSummary = {
   modifiedAt: number;
 };
 
-const NOTE_EXTENSION = ".md";
+export const NOTE_EXTENSION = ".md";
 const UNTITLED = "제목 없음";
 
 /** 노트의 첫 줄에서 제목·목록·체크박스 기호를 떼어 낸 글자를 제목으로 쓴다. */
@@ -125,7 +125,7 @@ function noteKey(folder: string, name: string): string {
   return `${folder}/${name}`;
 }
 
-function timestamp(date: Date): string {
+export function timestamp(date: Date): string {
   const pad = (value: number) => String(value).padStart(2, "0");
   const day = `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
   const time = `${pad(date.getHours())}${pad(date.getMinutes())}${pad(date.getSeconds())}`;
