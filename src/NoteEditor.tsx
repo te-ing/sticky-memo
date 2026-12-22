@@ -11,6 +11,7 @@ import { getCurrentWindow } from "@tauri-apps/api/window";
 import { watch } from "@tauri-apps/plugin-fs";
 import { minimalSetup } from "codemirror";
 import { editorTheme } from "./editorTheme";
+import { formatShortcuts } from "./formatShortcuts";
 import { markdownPreview } from "./markdownPreview";
 import { noteAutosave } from "./noteAutosave";
 import { backupNoteOccasionally } from "./noteBackup";
@@ -101,6 +102,7 @@ export function NoteEditor({
         markdown({ base: markdownLanguage }),
         markdownPreview,
         taskShortcut,
+        formatShortcuts,
         pasteLink,
         openLink,
         EditorView.lineWrapping,

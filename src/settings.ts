@@ -10,6 +10,8 @@ import {
 export type Settings = {
   notesFolder: string;
   lastNoteName: string | null;
+  /** 본문 글자 크기(px). 바꾼 적이 없으면 없다. */
+  fontSize?: number;
 };
 
 const SETTINGS_FILE = "settings.json";

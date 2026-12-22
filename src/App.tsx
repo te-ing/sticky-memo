@@ -32,6 +32,10 @@ function reportError(error: unknown): void {
   );
 }
 
+const DEFAULT_FONT_SIZE = 15;
+const MIN_FONT_SIZE = 11;
+const MAX_FONT_SIZE = 24;
+
 // 개발 모드의 StrictMode가 effect를 두 번 실행해도 초기화(설정 생성·이전 노트 옮기기)는 한 번만 해야 한다.
 let didInitialize = false;
 
@@ -66,6 +70,32 @@ function App() {
       return;
     }
     await showNote(settings, await createNote(settings.notesFolder));
+  }
+
+  /** 목록 순서(최근에 고친 순)에서 앞뒤 메모로 넘어간다. 끝에서는 반대쪽 끝으로 돈다. */
+  async function showAdjacentNote(offset: number): Promise<void> {
+    if (!settings) {
+      return;
+    }
+    const notes = await listNotes(settings.notesFolder);
+    const index = notes.findIndex((note) => note.name === openNote?.name);
+    if (index === -1 || notes.length < 2) {
+      return;
+    }
+    const next = notes[(index + offset + notes.length) % notes.length];
+    await showNote(settings, next.name);
+  }
+
+  async function changeFontSize(fontSize: number): Promise<void> {
+    if (!settings) {
+      return;
+    }
+    const nextSettings = {
+      ...settings,
+      fontSize: Math.min(MAX_FONT_SIZE, Math.max(MIN_FONT_SIZE, fontSize)),
+    };
+    setSettings(nextSettings);
+    await saveSettings(nextSettings);
   }
 
   async function handleDeleteNote(note: NoteSummary): Promise<boolean> {
@@ -113,7 +143,7 @@ function App() {
     if (notesFolder === null || notesFolder === settings.notesFolder) {
       return;
     }
-    await showInitialNote({ notesFolder, lastNoteName: null });
+    await showInitialNote({ ...settings, notesFolder, lastNoteName: null });
   }
 
   useEffect(() => {
@@ -125,15 +155,36 @@ function App() {
     startBackupCleanup();
   }, []);
 
+  const fontSize = settings?.fontSize ?? DEFAULT_FONT_SIZE;
+  useEffect(() => {
+    document.documentElement.style.fontSize = `${fontSize}px`;
+  }, [fontSize]);
+
   useEffect(() => {
     function handleKeyDown(event: KeyboardEvent): void {
-      if (!hasModKey(event) || event.shiftKey || event.altKey) {
+      if (!hasModKey(event) || event.altKey) {
         return;
       }
-      if (event.key === "n") {
+      // 글자가 아닌 키는 Shift나 입력기에 따라 key 값이 달라져서 자판 위치(code)로 가린다.
+      if (event.code === "Equal") {
+        event.preventDefault();
+        changeFontSize(fontSize + 1).catch(reportError);
+      } else if (event.code === "Minus" && !event.shiftKey) {
+        event.preventDefault();
+        changeFontSize(fontSize - 1).catch(reportError);
+      } else if (event.code === "Digit0" && !event.shiftKey) {
+        event.preventDefault();
+        changeFontSize(DEFAULT_FONT_SIZE).catch(reportError);
+      } else if (event.code === "BracketLeft" && event.shiftKey) {
+        event.preventDefault();
+        showAdjacentNote(-1).catch(reportError);
+      } else if (event.code === "BracketRight" && event.shiftKey) {
+        event.preventDefault();
+        showAdjacentNote(1).catch(reportError);
+      } else if (event.key === "n" && !event.shiftKey) {
         event.preventDefault();
         handleNewNote().catch(reportError);
-      } else if (event.key === "p") {
+      } else if (event.key === "p" && !event.shiftKey) {
         event.preventDefault();
         setIsSwitcherOpen((isOpen) => !isOpen);
       }
