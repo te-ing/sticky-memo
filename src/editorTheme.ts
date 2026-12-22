@@ -79,6 +79,10 @@ const theme = EditorView.theme({
   ".cm-plain-brackets *": {
     color: "inherit",
   },
+  // 번호에 입혀지는 마크다운 기호의 흐린 색을 덮어쓴다.
+  ".cm-list-number, .cm-list-number *": {
+    color: "var(--accent)",
+  },
   ".cm-bullet": {
     marginRight: "2px",
     color: "var(--accent)",

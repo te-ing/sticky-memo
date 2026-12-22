@@ -20,6 +20,7 @@ const codeInfo = Decoration.mark({ class: "cm-codeblock-info" });
 const doneTask = Decoration.mark({ class: "cm-task-done" });
 const link = Decoration.mark({ class: "cm-link" });
 const plainBrackets = Decoration.mark({ class: "cm-plain-brackets" });
+const listNumber = Decoration.mark({ class: "cm-list-number" });
 
 class BulletWidget extends WidgetType {
   toDOM(): HTMLElement {
@@ -169,6 +170,10 @@ function buildDecorations(view: EditorView): DecorationSet {
             break;
 
           case "ListMark": {
+            if (parent?.parent?.name === "OrderedList") {
+              decorations.push(listNumber.range(node.from, node.to));
+              break;
+            }
             if (
               parent?.parent?.name !== "BulletList" ||
               touchesSelection(node.from, node.to)
